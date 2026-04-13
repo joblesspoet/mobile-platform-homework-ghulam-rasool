@@ -1,0 +1,9 @@
+{
+  "name": "ActivityLogger",
+  "apple": {
+    "modules": ["ActivityLoggerModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.activitylogger.ActivityLoggerModule"]
+  }
+}
