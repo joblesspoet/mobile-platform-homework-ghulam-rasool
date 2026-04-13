@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { useAppStore } from '../store/useAppStore';
 import ActivityLogger from '../modules/activity-logger';
+import { useAppStore } from '../store/useAppStore';
 
 export class CommandExecutor {
   static execute(command: string, params: any) {
@@ -44,6 +44,8 @@ export class CommandExecutor {
       }
       
       case 'openFlyout': {
+        // If already open, do nothing — don't re-log a no-op
+        if (store.isFlyoutOpen) return;
         store.setIsFlyoutOpen(true);
         break;
       }

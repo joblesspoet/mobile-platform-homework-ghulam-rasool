@@ -1,21 +1,20 @@
-import React, { useRef, useState, useMemo, useCallback } from 'react';
-import { 
-  StyleSheet, 
-  Text, 
-  View, 
-  TextInput, 
-  TouchableOpacity, 
-  KeyboardAvoidingView, 
-  Platform 
-} from 'react-native';
-import BottomSheet, { BottomSheetView, BottomSheetFlatList } from '@gorhom/bottom-sheet';
-import { useAppStore } from '../store/useAppStore';
-import { AgentMatcher } from '../agent/AgentMatcher';
-import { CommandRouter } from '../agent/CommandRouter';
-import { CommandExecutor } from '../agent/CommandExecutor';
-import { ProposedActionCard } from './ProposedActionCard';
 import { FontAwesome } from '@expo/vector-icons';
-import { useEffect } from 'react';
+import BottomSheet, { BottomSheetFlatList } from '@gorhom/bottom-sheet';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
+} from 'react-native';
+import { AgentMatcher } from '../agent/AgentMatcher';
+import { CommandExecutor } from '../agent/CommandExecutor';
+import { CommandRouter } from '../agent/CommandRouter';
+import { useAppStore } from '../store/useAppStore';
+import { ProposedActionCard } from './ProposedActionCard';
 
 interface Message {
   id: string;
@@ -42,10 +41,29 @@ export const AgentFlyout = () => {
   
   const snapPoints = useMemo(() => ['10%', '50%', '90%'], []);
 
-  // Sync bottom sheet with global store
+  const scrollToBottom = useCallback((delay = 100) => {
+    setTimeout(() => {
+      const lastIndex = messages.length - 1;
+      if (lastIndex < 0) return;
+      try {
+        flatListRef.current?.scrollToIndex({ index: lastIndex, animated: true });
+      } catch {
+        flatListRef.current?.scrollToEnd({ animated: true });
+      }
+    }, delay);
+  }, [messages.length]);
+
+  // Scroll to bottom whenever a new message arrives
+  useEffect(() => {
+    scrollToBottom(100);
+  }, [messages.length]);
+
+  // Sync bottom sheet with global store.
+  // When reopening, wait for the sheet open animation (~300ms) then scroll to last message.
   useEffect(() => {
     if (isFlyoutOpen) {
       bottomSheetRef.current?.expand();
+      scrollToBottom(350);
     } else {
       bottomSheetRef.current?.close();
     }
@@ -162,7 +180,9 @@ export const AgentFlyout = () => {
             data={messages}
             keyExtractor={(item) => item.id}
             contentContainerStyle={styles.listContent}
-            onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
+            onScrollToIndexFailed={() => {
+              flatListRef.current?.scrollToEnd({ animated: true });
+            }}
             renderItem={({ item }) => {
               if (item.type === 'action') {
                 return (
