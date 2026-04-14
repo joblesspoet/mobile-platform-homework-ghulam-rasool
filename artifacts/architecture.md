@@ -1,32 +1,27 @@
 # Architecture Overview
 
-The application follows a secure, validated, and auditable command pipeline architecture.
+The app is built around a secure, tri-stage command pipeline designed to make the agent's actions predictable and auditable.
 
 ```mermaid
 graph TD
     User([User Input]) --> Matcher[AgentMatcher]
     Matcher -->|Intent + Params| Router[CommandRouter]
-    Router -->|Validate Scope| Allowlist{Allowlist Check}
-    Router -->|Validate Schema| Valibot{Schema Validation}
+    Router -->|Allowlist/Schema| Policy{Policy Check}
     
-    Allowlist -- Fail --> Failed[Log: FAILED]
-    Valibot -- Fail --> Failed
+    Policy -- Invalid --> Failed[Activity Log: FAILED]
     
-    Allowlist -- Pass --> Sensitive{Is Sensitive?}
-    Sensitive -- Yes --> UI[ProposedActionCard]
-    UI -- Reject --> Rejected[Log: REJECTED]
-    UI -- Approve --> Executor[CommandExecutor]
+    Policy -- Sensitive --> UI[ProposedActionCard]
+    UI -- Deny --> Rejected[Activity Log: REJECTED]
+    UI -- Allow --> Executor[CommandExecutor]
     
-    Sensitive -- No --> Executor
-    Executor -->|Mutate| Store[Zustand Store]
-    Executor -->|Side Effect| Native[ActivityLogger Native Module]
-    
-    Store --> UI_Components[React UI]
+    Policy -- Safe --> Executor
+    Executor -->|Action| Store[Zustand Store]
+    Executor -->|Persist| Native[ActivityLogger Native Module]
 ```
 
-## Key Components
+## Core Components
 
-- **AgentMatcher**: Deterministic intent regex parser.
-- **CommandRouter**: Pure safety layer for validation and confirmation policy.
-- **CommandExecutor**: State mutation handler and bridge to native side-effects.
-- **ActivityLogger**: Custom Swift/Kotlin module for native filesystem access.
+- **AgentMatcher**: A deterministic regex-based parser. I chose this over a live LLM to ensure the app works out-of-the-box without API keys.
+- **CommandRouter**: A pure security layer. It uses **Valibot** for schema validation and determines if an action requires explicit user confirmation.
+- **CommandExecutor**: The single point of entry for side-effects. It handles navigation via `expo-router` and coordinates with the native logging module.
+- **ActivityLogger**: A custom Expo module. I wrote the Swift and Kotlin logic to handle direct filesystem persistence for the activity logs.

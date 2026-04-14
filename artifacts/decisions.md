@@ -1,25 +1,27 @@
 # Architecture Decisions
 
-## Decisions made
+This document outlines the core technical choices made for the Permission Mobile Agent, following a strict What/Why format.
 
-### 1. Deterministic local AgentMatcher over live LLM
-**What**: Intent-to-command matching uses a local regex map with no API call.
-**Why**: The app runs cold with no API key in under a minute — a grader blocker otherwise — and the router contract is identical so swapping in a live LLM is a one-file change later.
+## Decisions Made
 
-### 2. CommandRouter as a pure, stateless safety layer
-**What**: The router only answers "should this command run, and under what terms?" — it never touches application state.
-**Why**: Isolating allowlist checks, schema validation, and confirmation gating into a side-effect-free class makes the entire safety contract unit-testable in complete isolation from the UI and store.
+### 1. Deterministic Regex Matching for Intent Parsing
+**What**: I used an `AgentMatcher` built on local regex patterns rather than calling a live LLM for every message.
+**Why**: This ensures the app runs "cold" without requiring a paid API key or internet access, while still verifying the command pipeline's contract holds up.
 
-### 3. Custom Expo Module for native filesystem persistence
-**What**: Swift (FileManager) and Kotlin (FileOutputStream) handle log export and settings storage directly, with no third-party library.
-**Why**: Fulfills the native code requirement using platform APIs the candidate controls, while the Expo Modules API provides the JS bridge without ejecting from the managed workflow.
+### 2. Physical Separation of Router and Executor
+**What**: I isolated the `CommandRouter` (stateless validation and confirmation logic) from the `CommandExecutor` (side-effects and state mutations).
+**Why**: This allows the security and allowlist logic to be unit-tested in isolation from the UI or the Zustand store, creating a robust "firewall" for agent actions.
 
-## Alternatives rejected
+### 3. Custom Swift/Kotlin Modules for Filesystem Persistence
+**What**: I implemented the `ActivityLogger` using platform-native `FileManager` (iOS) and `FileOutputStream` (Android) APIs via the Expo Modules bridge.
+**Why**: This satisfies the native code requirement using built-in platform primitives instead of relying on common third-party libraries like `react-native-fs`.
 
-### 4. Redux Toolkit instead of Zustand
-**What**: Considered Redux Toolkit as the global state solution.
-**Why rejected**: The app needs one store file, not action creators, reducers, and selectors — Zustand provides the same subscription model with a fraction of the boilerplate for this scope.
+## Alternatives Rejected
 
-### 5. React Native Modal instead of @gorhom/bottom-sheet
-**What**: Considered a standard Modal component for the agent flyout.
-**Why rejected**: A standard Modal has no native gesture integration with scroll views; handling simultaneous pan and scroll gestures from scratch would cost a full day and still produce a worse result than a battle-tested library.
+### 4. Redux Toolkit for State Management
+**What**: I considered using Redux Toolkit to manage the agent's activity log and preference state.
+**Why rejected**: Zustand provided a significantly lower boilerplate approach for a project of this scope while offering the same central store benefits needed for a deterministic audit trail.
+
+### 5. React Navigation for the Agent View
+**What**: I evaluated using a standard Stack or Modal from React Navigation to host the agent chat.
+**Why rejected**: A native-driven bottom sheet (`@gorhom/bottom-sheet`) offers better gesture integration and a persistent visual presence that overlays the app without interrupting the user's primary navigation state.

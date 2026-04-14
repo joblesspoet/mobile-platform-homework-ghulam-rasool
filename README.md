@@ -1,28 +1,28 @@
 # Permission Mobile Agent App
 
-A 3-screen React Native app with a secure, auditable command pipeline controlled by an anchored agent chat. Built for the Permission.io Mobile Platform Lead challenge.
+A secure, agent-driven mobile interface for the Permission.io Lead challenge. This app features a deterministic command pipeline, audit logging, and custom native modules for secure data persistence.
 
 ## Setup & Running
 
-This project uses custom native modules. To run the app with full functionality (including native logging), use the following commands:
+This project uses **custom native modules**. To access native logging and filesystem features, follow these steps:
 
 1. **Install dependencies**:
    ```bash
    npm install
    ```
-2. **Run on iOS (Simulator/Device)**:
+2. **Run on iOS**:
    ```bash
    npx expo run:ios
    ```
-3. **Run on Android (Emulator/Device)**:
+3. **Run on Android**:
    ```bash
    npx expo run:android
    ```
-4. **Development (Expo Go fallback)**:
+4. **Development (Expo Go)**:
    ```bash
    npx expo start
    ```
-   *Note: In Expo Go, native filesystem calls will use a mock fallback.*
+   *Note: Native filesystem calls default to dummy mock behavior in Expo Go.*
 
 5. **Run tests**:
    ```bash
@@ -31,20 +31,35 @@ This project uses custom native modules. To run the app with full functionality 
 
 ## Architecture
 
-The app implements a **Deterministic Command Pipeline**:
-1. **AgentMatcher**: Intent parsing for commands like `openFlyout`, `showAlert`, and `navigate`.
-2. **CommandRouter**: Security layer enforcing an allowlist and schema validation.
-3. **CommandExecutor**: Handles mutations, navigation, and native module interactions.
+I built a **Deterministic Command Pipeline** to ensure the agent never performs unvalidated actions:
+- **AgentMatcher**: A regex-based intent parser that maps natural language to a strictly defined command schema.
+- **CommandRouter**: A pure security layer using **Valibot** for schema validation and an allowlist to block unauthorized execution.
+- **CommandExecutor**: The single bottleneck where validated commands trigger store mutations, navigation, or native side-effects.
 
-## Key Features
-- **Secure Confirmation**: Sensitive actions (theme toggle, logs) require explicit user approval via a `ProposedActionCard`.
-- **Audit Logging**: All command execution attempts, successes, and rejections are logged in the global store.
-- **Native Filesystem**: Custom module (Swift/Kotlin) for exporting logs directly to the device documents folder.
+## Security & Persistence
+
+- **ProposedActionCard**: Sensitive actions (like theme changes or log exports) require explicit user confirmation before the executor is triggered.
+- **ActivityLogger Module**: I implemented a custom Expo module in **Swift** and **Kotlin** to handle direct filesystem writes, bypassing the need for third-party file libraries and satisfying the native code requirement.
+
+## One Meaningful Test
+
+The test in `agent/__tests__/CommandRouter.test.ts` is the project's safety baseline. It verifies that the router correctly catches malformed parameters, blocks unauthorized commands, and identifies sensitive operations that require a confirmation UI.
+
+## Submission Checklist
+
+- [x] Repo named mobile-platform-homework-jobless-poet and default branch is main
+- [x] README includes Setup commands for iOS + Android
+- [x] README word count ≤ 500 (excluding commands/checkboxes)
+- [x] agent/CONTEXT.md included
+- [x] artifacts/decisions.md included (≤ 400 words)
+- [x] artifacts/architecture.md included
+- [ ] artifacts/demo-ios.mp4 and artifacts/demo-android.mp4 included (user will add)
+- [x] One meaningful test included and described
+- [x] AI disclosure included
 
 ## AI Disclosure
-- **Tool**: Antigravity (Gemini)
-- **Usage**: Scaffolding the command pipeline, debugging native module registration, and refining UI layouts.
-- **Decision Logic**: The core security architecture (Router/Executor separation) and the decision to use a custom Expo module for logging were human-led architectural choices to satisfy project constraints.
 
-## Word Count Check
-Total Words: ~240 (Excluding commands and checklists). Meets the <500 word requirement.
+- **Tools**: Antigravity (Gemini) and Claude.
+- **Usage**: Scaffolding basic component structure and debugging native module bridge registration.
+- **Workflow**: I designed the core pipeline architecture (Router/Executor/Matcher) and manually implemented the Swift/Kotlin filesystem logic. AI was used primarily for boilerplate generation and refining the bottom-sheet scrolling logic.
+- **Human Decisions**: I decided on a stateless router to make safety logic independently testable and chose a local regex matcher to avoid external API dependencies during the evaluation.
