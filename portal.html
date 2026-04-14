@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,6 +18,7 @@
             margin: 0;
             padding: 20px;
         }
+
         .container {
             text-align: center;
             max-width: 440px;
@@ -26,6 +28,7 @@
             border-radius: 24px;
             border: 1px solid #333;
         }
+
         h1 {
             font-size: 2rem;
             margin-bottom: 1.5rem;
@@ -33,6 +36,7 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
+
         .config-box {
             margin-bottom: 2rem;
             padding: 15px;
@@ -40,7 +44,14 @@
             border-radius: 12px;
             text-align: left;
         }
-        label { font-size: 0.8rem; color: #8e8e93; display: block; margin-bottom: 5px; }
+
+        label {
+            font-size: 0.8rem;
+            color: #8e8e93;
+            display: block;
+            margin-bottom: 5px;
+        }
+
         input {
             width: 100%;
             background: #3a3a3c;
@@ -51,7 +62,12 @@
             margin-bottom: 10px;
             box-sizing: border-box;
         }
-        .toggle-group { display: flex; gap: 10px; }
+
+        .toggle-group {
+            display: flex;
+            gap: 10px;
+        }
+
         .toggle-btn {
             flex: 1;
             padding: 8px;
@@ -62,8 +78,12 @@
             color: #fff;
             cursor: pointer;
         }
-        .toggle-btn.active { background: #007AFF; border-color: #007AFF; }
-        
+
+        .toggle-btn.active {
+            background: #007AFF;
+            border-color: #007AFF;
+        }
+
         .btn {
             display: block;
             width: 100%;
@@ -77,14 +97,24 @@
             transition: transform 0.1s, background-color 0.2s;
             box-sizing: border-box;
         }
-        .btn:active { transform: scale(0.97); background-color: #48484a; }
-        p { color: #8e8e93; font-size: 0.85rem; margin-top: 1.5rem; }
+
+        .btn:active {
+            transform: scale(0.97);
+            background-color: #48484a;
+        }
+
+        p {
+            color: #8e8e93;
+            font-size: 0.85rem;
+            margin-top: 1.5rem;
+        }
     </style>
 </head>
+
 <body>
     <div class="container">
         <h1>Agent Portal</h1>
-        
+
         <div class="config-box">
             <label>Testing Environment</label>
             <div class="toggle-group">
@@ -97,17 +127,19 @@
             </div>
         </div>
 
-        <a id="link-explore" href="#" class="btn">Explore Popular Items</a>
-        <a id="link-profile" href="#" class="btn">View My Profile</a>
-        <a id="link-agent" href="#" class="btn">Ask Agent to Export Logs</a>
-        
+        <a id="link-explore" href="#" class="btn" onclick="openLink('link-explore'); return false;">🔍 Explore — Popular
+            Items</a>
+        <a id="link-profile" href="#" class="btn" onclick="openLink('link-profile'); return false;">👤 Open Profile</a>
+        <a id="link-agent" href="#" class="btn" onclick="openLink('link-agent'); return false;">🤖 Agent — Export
+            Logs</a>
+
         <p id="status-msg">Links updated for Expo Go.</p>
     </div>
 
     <script>
-        let mode = 'go'; // 'go' or 'dev'
-        const customScheme = "mobileplatformhomework://";
-        
+        let mode = 'go';
+        const scheme = "mobileplatformhomework";
+
         function setMode(newMode) {
             mode = newMode;
             document.getElementById('mode-go').classList.toggle('active', mode === 'go');
@@ -117,18 +149,43 @@
         }
 
         function updateLinks() {
-            const ip = document.getElementById('ip-input').value;
-            const prefix = mode === 'go' ? `exp://${ip}/--/` : customScheme;
-            
-            document.getElementById('link-explore').href = prefix + "explore?filter=popular";
-            document.getElementById('link-profile').href = prefix + "profile";
-            document.getElementById('link-agent').href = prefix + "agent?prompt=Export my activity log";
-            
-            document.getElementById('status-msg').innerText = `Links updated for ${mode === 'go' ? 'Expo Go' : 'Dev Build'}.`;
+            const ip = document.getElementById('ip-input').value.trim();
+
+            // Expo Go: exp://IP:PORT/--/PATH
+            // Dev Build: scheme://PATH  (Expo Router maps (tabs)/explore → the Explore tab)
+            let exploreUrl, profileUrl, agentUrl;
+
+            if (mode === 'go') {
+                const base = `exp://${ip}/--`;
+                exploreUrl = `${base}/(tabs)/explore?filter=popular`;
+                profileUrl = `${base}/(tabs)/profile`;
+                agentUrl = `${base}/agent?prompt=Export%20my%20activity%20log`;
+            } else {
+                // Custom scheme — Expo Router keeps the (tabs) group in the path
+                exploreUrl = `${scheme}://(tabs)/explore?filter=popular`;
+                profileUrl = `${scheme}://(tabs)/profile`;
+                agentUrl = `${scheme}:///agent?prompt=Export%20my%20activity%20log`;
+            }
+
+            document.getElementById('link-explore').href = exploreUrl;
+            document.getElementById('link-profile').href = profileUrl;
+            document.getElementById('link-agent').href = agentUrl;
+
+            document.getElementById('status-msg').innerText =
+                mode === 'go'
+                    ? `Expo Go — make sure Metro is running at ${ip}`
+                    : `Dev Build — run: npx expo run:ios  or  npx expo run:android`;
+        }
+
+        function openLink(id) {
+            const url = document.getElementById(id).href;
+            // window.location works on mobile browser; for desktop testing use adb/xcrun
+            window.location.href = url;
         }
 
         // Initialize
         updateLinks();
     </script>
 </body>
+
 </html>

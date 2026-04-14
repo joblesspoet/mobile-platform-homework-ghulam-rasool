@@ -1,27 +1,32 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect } from 'react';
-import { useGlobalSearchParams, useRouter } from 'expo-router';
 import { useAppStore } from '../store/useAppStore';
 
 /**
  * Handles deep links to mobileplatformhomework://agent?prompt=...
- * Opens the agent flyout and pre-fills the prompt message.
+ * Sets the prefilled prompt, opens the flyout, then redirects to tabs.
+ *
+ * useLocalSearchParams is used instead of useGlobalSearchParams so the
+ * params are read from this route's own URL before the redirect clears them.
  */
 export default function AgentDeepLinkHandler() {
-  const { prompt } = useGlobalSearchParams<{ prompt: string }>();
-  const setPrefilledPrompt = useAppStore(state => state.setPrefilledPrompt);
-  const setIsFlyoutOpen = useAppStore(state => state.setIsFlyoutOpen);
+  const { prompt } = useLocalSearchParams<{ prompt: string }>();
   const router = useRouter();
 
   useEffect(() => {
+    // Always redirect back to tabs — this screen is never visible
+    const redirect = () => router.replace('/(tabs)');
+
     if (prompt) {
-      setPrefilledPrompt(prompt);
-      setIsFlyoutOpen(true);
+      // Set store state first, then redirect after a tick so AgentFlyout
+      // has time to pick up the new values before this screen unmounts
+      useAppStore.getState().setPrefilledPrompt(decodeURIComponent(prompt));
+      useAppStore.getState().setIsFlyoutOpen(true);
+      setTimeout(redirect, 50);
+    } else {
+      redirect();
     }
-    
-    // Redirect back to the main tabs immediately
-    // Use replace to keep history clean
-    router.replace('/(tabs)');
-  }, [prompt]);
+  }, []);
 
   return null;
 }

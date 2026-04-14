@@ -71,10 +71,7 @@ The test in `agent/__tests__/CommandRouter.test.ts` is the project's safety base
 
 ## AI Disclosure
 
-- **Tools**: Antigravity (Gemini) and Claude.
+- **Tools**: Antigravity (Gemini Flash3) and Claude Sonnet 4.6, Opus 4.6.
 - **Usage**: Scaffolding basic component structure and debugging native module bridge registration.
 - **Workflow**: I designed the core pipeline architecture (Router/Executor/Matcher) and manually implemented the Swift/Kotlin filesystem logic. AI was used primarily for boilerplate generation and refining the bottom-sheet scrolling logic.
-- **Human Decisions**: I decided on a stateless router to make safety logic independently testable and chose a local regex matcher to avoid external API dependencies during the evaluation.
-
-## Word Count Check
-Total Words: ~480 (Excluding commands and checklists). Meets the <500 word requirement.
+- **Human Decisions**: I decided on a stateless router to make safety logic independently testable and chose a local regex matcher to avoid external API dependencies during the evaluation. I also decided to use a bottom sheet for the agent flyout to provide a more native feel. Main thing I wants to highlight is I used free version of Antigravity and Cluade reason behind i to let you know when you work on free version you cand face lot of issues o each single file code reviewed be myself and I also covered the lot of issue while in actionshett scroll to index issue and many more. Paid version have capbility to complete these tasks in one go. Also the native moudles written and integrated by I I also reviewed and tested each single file code.
