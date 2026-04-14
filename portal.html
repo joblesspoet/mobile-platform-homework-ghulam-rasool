@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Permission Agent Portal</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #000;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            text-align: center;
+            max-width: 440px;
+            width: 100%;
+            padding: 30px;
+            background: #1c1c1e;
+            border-radius: 24px;
+            border: 1px solid #333;
+        }
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #007AFF, #5856D6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .config-box {
+            margin-bottom: 2rem;
+            padding: 15px;
+            background: #2c2c2e;
+            border-radius: 12px;
+            text-align: left;
+        }
+        label { font-size: 0.8rem; color: #8e8e93; display: block; margin-bottom: 5px; }
+        input {
+            width: 100%;
+            background: #3a3a3c;
+            border: none;
+            padding: 10px;
+            color: #fff;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+        }
+        .toggle-group { display: flex; gap: 10px; }
+        .toggle-btn {
+            flex: 1;
+            padding: 8px;
+            font-size: 0.8rem;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: transparent;
+            color: #fff;
+            cursor: pointer;
+        }
+        .toggle-btn.active { background: #007AFF; border-color: #007AFF; }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            margin-bottom: 1rem;
+            border-radius: 14px;
+            background-color: #3a3a3c;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.1s, background-color 0.2s;
+            box-sizing: border-box;
+        }
+        .btn:active { transform: scale(0.97); background-color: #48484a; }
+        p { color: #8e8e93; font-size: 0.85rem; margin-top: 1.5rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Agent Portal</h1>
+        
+        <div class="config-box">
+            <label>Testing Environment</label>
+            <div class="toggle-group">
+                <button id="mode-go" class="toggle-btn active" onclick="setMode('go')">Expo Go</button>
+                <button id="mode-dev" class="toggle-btn" onclick="setMode('dev')">Dev Build</button>
+            </div>
+            <div id="ip-config" style="margin-top: 15px;">
+                <label>Metro IP (from your logs)</label>
+                <input type="text" id="ip-input" value="10.189.96.166:8081" oninput="updateLinks()">
+            </div>
+        </div>
+
+        <a id="link-explore" href="#" class="btn">Explore Popular Items</a>
+        <a id="link-profile" href="#" class="btn">View My Profile</a>
+        <a id="link-agent" href="#" class="btn">Ask Agent to Export Logs</a>
+        
+        <p id="status-msg">Links updated for Expo Go.</p>
+    </div>
+
+    <script>
+        let mode = 'go'; // 'go' or 'dev'
+        const customScheme = "mobileplatformhomework://";
+        
+        function setMode(newMode) {
+            mode = newMode;
+            document.getElementById('mode-go').classList.toggle('active', mode === 'go');
+            document.getElementById('mode-dev').classList.toggle('active', mode === 'dev');
+            document.getElementById('ip-config').style.display = (mode === 'go' ? 'block' : 'none');
+            updateLinks();
+        }
+
+        function updateLinks() {
+            const ip = document.getElementById('ip-input').value;
+            const prefix = mode === 'go' ? `exp://${ip}/--/` : customScheme;
+            
+            document.getElementById('link-explore').href = prefix + "explore?filter=popular";
+            document.getElementById('link-profile').href = prefix + "profile";
+            document.getElementById('link-agent').href = prefix + "agent?prompt=Export my activity log";
+            
+            document.getElementById('status-msg').innerText = `Links updated for ${mode === 'go' ? 'Expo Go' : 'Dev Build'}.`;
+        }
+
+        // Initialize
+        updateLinks();
+    </script>
+</body>
+</html>

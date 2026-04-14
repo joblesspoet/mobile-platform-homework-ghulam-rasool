@@ -36,6 +36,8 @@ export const AgentFlyout = () => {
   const isFlyoutOpen = useAppStore((state) => state.isFlyoutOpen);
   const setIsFlyoutOpen = useAppStore((state) => state.setIsFlyoutOpen);
   const addLogEntry = useAppStore((state) => state.addLogEntry);
+  const prefilledPrompt = useAppStore((state) => state.prefilledPrompt);
+  const setPrefilledPrompt = useAppStore((state) => state.setPrefilledPrompt);
   
   const isDark = theme === 'dark';
   
@@ -68,6 +70,14 @@ export const AgentFlyout = () => {
       bottomSheetRef.current?.close();
     }
   }, [isFlyoutOpen]);
+  
+  // Consume prefilled prompt from deep links
+  useEffect(() => {
+    if (prefilledPrompt) {
+      setInput(prefilledPrompt);
+      setPrefilledPrompt(null);
+    }
+  }, [prefilledPrompt]);
 
   const handleSend = useCallback(async (text: string) => {
     if (!text.trim()) return;

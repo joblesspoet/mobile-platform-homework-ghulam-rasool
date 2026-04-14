@@ -1,4 +1,6 @@
 import { StyleSheet, Text, View, FlatList } from 'react-native';
+import { useGlobalSearchParams } from 'expo-router';
+import { useEffect } from 'react';
 import { useAppStore } from '../../store/useAppStore';
 
 const MOCK_DATA = [
@@ -12,6 +14,16 @@ const MOCK_DATA = [
 export default function ExploreScreen() {
   const theme = useAppStore((state) => state.theme);
   const filter = useAppStore((state) => state.exploreFilter);
+  const setExploreFilter = useAppStore((state) => state.setExploreFilter);
+  const params = useGlobalSearchParams<{ filter?: string }>();
+
+  useEffect(() => {
+    if (params.filter) {
+      if (params.filter === 'all' || params.filter === 'newest' || params.filter === 'popular') {
+        setExploreFilter(params.filter);
+      }
+    }
+  }, [params.filter]);
   
   const filteredData = filter === 'all' 
     ? MOCK_DATA 

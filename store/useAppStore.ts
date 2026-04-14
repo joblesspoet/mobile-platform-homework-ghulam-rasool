@@ -23,12 +23,14 @@ interface AppState {
   exploreFilter: string;
   activityLog: ActivityLogEntry[];
   isFlyoutOpen: boolean;
+  prefilledPrompt: string | null;
   
   // Actions
   setTheme: (theme: 'light' | 'dark') => void;
   setExploreFilter: (filter: string) => void;
   addLogEntry: (entry: Omit<ActivityLogEntry, 'id' | 'timestamp'>) => void;
   setIsFlyoutOpen: (isOpen: boolean) => void;
+  setPrefilledPrompt: (prompt: string | null) => void;
   clearLog: () => void;
 }
 
@@ -37,6 +39,7 @@ export const useAppStore = create<AppState>((set) => ({
   exploreFilter: 'all',
   activityLog: [],
   isFlyoutOpen: false,
+  prefilledPrompt: null,
 
   setTheme: (theme) => {
     set({ theme });
@@ -58,6 +61,8 @@ export const useAppStore = create<AppState>((set) => ({
   })),
   
   setIsFlyoutOpen: (isFlyoutOpen) => set({ isFlyoutOpen }),
+  
+  setPrefilledPrompt: (prefilledPrompt) => set({ prefilledPrompt }),
   
   clearLog: () => set({ activityLog: [] }),
 }));
