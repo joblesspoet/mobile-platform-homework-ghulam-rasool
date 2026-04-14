@@ -29,7 +29,12 @@ export const AgentFlyout = () => {
   const flatListRef = useRef<any>(null);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Message[]>([
-    { id: '1', type: 'agent', content: 'Hello! I am your agent. How can I help you today?' }
+    { id: '1', type: 'agent', content: 'Hello! I am your Permission Agent. How can I help you today?' },
+    { 
+      id: '2', 
+      type: 'agent', 
+      content: "I can help you with:\n• Navigation: 'Take me to Explore'\n• Filters: 'Filter by newest'\n• Theme: 'Turn on light mode'\n• Flyout: 'Open agent' / 'Close agent'\n• Alerts: 'Alert: your message here'\n• Audit: 'Export activity log'" 
+    },
   ]);
   
   const theme = useAppStore((state) => state.theme);
