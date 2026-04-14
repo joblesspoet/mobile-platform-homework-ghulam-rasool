@@ -51,7 +51,7 @@ The app supports the `mobileplatformhomework://` scheme to trigger internal stat
 - **Internal Handling**:
   - `/explore?filter=popular`: Uses `useGlobalSearchParams` in `explore.tsx` to sync with the Zustand store.
   - `/agent?prompt=...`: Handled by `app/agent.tsx`, which opens the `AgentFlyout` via the global store and pre-fills the input message.
-- **Testing**: Use `npx uri-scheme open "..."` for Dev Builds or `xcrun simctl openurl booted "..."` for Expo Go. A standalone [portal.html](file:///Users/joblesspoet/mobile-platform-homework/portal.html) is also included for browser-based testing.
+- **Testing**: Use `npx uri-scheme open "..."` for Dev Builds or `xcrun simctl openurl booted "..."` for Expo Go. A standalone [portal.html](mobile-platform-homework-ghulam-rasool/portal.html) is also included for browser-based testing.
 
 ## One Meaningful Test
 

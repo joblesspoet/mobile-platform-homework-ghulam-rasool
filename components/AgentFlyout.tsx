@@ -24,6 +24,56 @@ interface Message {
   params?: any;
 }
 
+const MessageItem = ({ item, isDark, handleConfirm, handleReject }: { 
+  item: Message; 
+  isDark: boolean; 
+  handleConfirm: (id: string, cmd: string, params: any) => void;
+  handleReject: (id: string, cmd: string, params: any) => void;
+}) => {
+  if (item.type === 'action') {
+    return (
+      <ProposedActionCard 
+        command={item.command!} 
+        params={item.params} 
+        onConfirm={() => handleConfirm(item.id, item.command!, item.params)}
+        onReject={() => handleReject(item.id, item.command!, item.params)}
+      />
+    );
+  }
+  return (
+    <View style={[
+      styles.message, 
+      item.type === 'user' ? styles.userMessage : styles.agentMessage,
+      { backgroundColor: item.type === 'user' ? '#007AFF' : (isDark ? '#222' : '#f0f0f0') }
+    ]}>
+      <Text style={{ color: item.type === 'user' ? '#fff' : (isDark ? '#fff' : '#333') }}>
+        {item.content}
+      </Text>
+    </View>
+  );
+};
+
+const ChatInput = ({ input, setInput, handleSend, isDark }: {
+  input: string;
+  setInput: (t: string) => void;
+  handleSend: (t: string) => void;
+  isDark: boolean;
+}) => (
+  <View style={[styles.inputContainer, { borderTopColor: isDark ? '#222' : '#eee' }]}>
+    <TextInput
+      style={[styles.input, { backgroundColor: isDark ? '#222' : '#f0f0f0', color: isDark ? '#fff' : '#000' }]}
+      placeholder="Ask agent..."
+      placeholderTextColor={isDark ? '#666' : '#999'}
+      value={input}
+      onChangeText={setInput}
+      onSubmitEditing={() => handleSend(input)}
+    />
+    <TouchableOpacity style={styles.sendButton} onPress={() => handleSend(input)}>
+      <FontAwesome name="paper-plane" size={18} color="#fff" />
+    </TouchableOpacity>
+  </View>
+);
+
 export const AgentFlyout = () => {
   const bottomSheetRef = useRef<BottomSheet>(null);
   const flatListRef = useRef<any>(null);
@@ -183,60 +233,69 @@ export const AgentFlyout = () => {
         backgroundStyle={{ backgroundColor: isDark ? '#111' : '#fff' }}
         handleIndicatorStyle={{ backgroundColor: isDark ? '#444' : '#ccc' }}
         containerStyle={{ zIndex: 1000 }}
+        keyboardBehavior="interactive"
+        keyboardBlurBehavior="restore"
+        android_keyboardInputMode="adjustResize"
       >
-        <KeyboardAvoidingView 
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'} 
-          style={styles.chatWrapper}
-          keyboardVerticalOffset={Platform.OS === 'ios' ? 120 : 0}
-        >
-          {/* Use BottomSheetFlatList to handle scrolling correctly inside the sheet */}
-          <BottomSheetFlatList
-            ref={flatListRef}
-            data={messages}
-            keyExtractor={(item) => item.id}
-            contentContainerStyle={styles.listContent}
-            onScrollToIndexFailed={() => {
-              flatListRef.current?.scrollToEnd({ animated: true });
-            }}
-            renderItem={({ item }) => {
-              if (item.type === 'action') {
-                return (
-                  <ProposedActionCard 
-                    command={item.command!} 
-                    params={item.params} 
-                    onConfirm={() => handleConfirm(item.id, item.command!, item.params)}
-                    onReject={() => handleReject(item.id, item.command!, item.params)}
+        <View style={styles.chatWrapper}>
+          {Platform.OS === 'ios' ? (
+            <KeyboardAvoidingView 
+              behavior="padding" 
+              style={styles.flex1}
+              keyboardVerticalOffset={120}
+            >
+              <BottomSheetFlatList
+                ref={flatListRef}
+                data={messages}
+                keyExtractor={(item) => item.id}
+                contentContainerStyle={styles.listContent}
+                onScrollToIndexFailed={() => {
+                  flatListRef.current?.scrollToEnd({ animated: true });
+                }}
+                renderItem={({ item }) => (
+                  <MessageItem 
+                    item={item} 
+                    isDark={isDark} 
+                    handleConfirm={handleConfirm} 
+                    handleReject={handleReject} 
                   />
-                );
-              }
-              return (
-                <View style={[
-                  styles.message, 
-                  item.type === 'user' ? styles.userMessage : styles.agentMessage,
-                  { backgroundColor: item.type === 'user' ? '#007AFF' : (isDark ? '#222' : '#f0f0f0') }
-                ]}>
-                  <Text style={{ color: item.type === 'user' ? '#fff' : (isDark ? '#fff' : '#333') }}>
-                    {item.content}
-                  </Text>
-                </View>
-              );
-            }}
-          />
-          
-          <View style={[styles.inputContainer, { borderTopColor: isDark ? '#222' : '#eee' }]}>
-            <TextInput
-              style={[styles.input, { backgroundColor: isDark ? '#222' : '#f0f0f0', color: isDark ? '#fff' : '#000' }]}
-              placeholder="Ask agent..."
-              placeholderTextColor={isDark ? '#666' : '#999'}
-              value={input}
-              onChangeText={setInput}
-              onSubmitEditing={() => handleSend(input)}
-            />
-            <TouchableOpacity style={styles.sendButton} onPress={() => handleSend(input)}>
-              <FontAwesome name="paper-plane" size={18} color="#fff" />
-            </TouchableOpacity>
-          </View>
-        </KeyboardAvoidingView>
+                )}
+              />
+              <ChatInput 
+                input={input} 
+                setInput={setInput} 
+                handleSend={handleSend} 
+                isDark={isDark} 
+              />
+            </KeyboardAvoidingView>
+          ) : (
+            <>
+              <BottomSheetFlatList
+                ref={flatListRef}
+                data={messages}
+                keyExtractor={(item) => item.id}
+                contentContainerStyle={styles.listContent}
+                onScrollToIndexFailed={() => {
+                  flatListRef.current?.scrollToEnd({ animated: true });
+                }}
+                renderItem={({ item }) => (
+                  <MessageItem 
+                    item={item} 
+                    isDark={isDark} 
+                    handleConfirm={handleConfirm} 
+                    handleReject={handleReject} 
+                  />
+                )}
+              />
+              <ChatInput 
+                input={input} 
+                setInput={setInput} 
+                handleSend={handleSend} 
+                isDark={isDark} 
+              />
+            </>
+          )}
+        </View>
       </BottomSheet>
     </View>
   );
@@ -304,5 +363,8 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 4.65,
     zIndex: 999,
+  },
+  flex1: {
+    flex: 1,
   },
 });
